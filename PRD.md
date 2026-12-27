@@ -1,7 +1,7 @@
 # Bloom — Product Requirements Document
 
-**Version:** 1.9
-**Date:** 2026-10-04
+**Version:** 1.10
+**Date:** 2026-12-27
 **Stack:** Vanilla HTML, CSS, JavaScript (no frameworks, no backend)
 
 ---
@@ -191,7 +191,7 @@ Run locally with `python3 -m http.server` from the project folder. The pages use
 
 - [x] **Product API:** using DummyJSON for the demo (5.1)
 - [x] **Design reference image** (received; design system created)
-- [x] **WhatsApp business number:** +972 59 260 7179 (`whatsappNumber` in `js/config.js`)
+- [x] **WhatsApp business number:** +972 59 570 2828 (`whatsappNumber` in `js/config.js`)
 - [ ] Logo (or should one be created?)
 - [ ] Delivery fees / shipping rules (demo: free from SAR 200, otherwise SAR 25)
 
@@ -207,6 +207,7 @@ Run locally with `python3 -m http.server` from the project folder. The pages use
 
 ## Changelog
 
+- **1.10 (2026-12-27):** WhatsApp order number changed to +972 59 570 2828; the footer WhatsApp button and icon now open a WhatsApp chat. Fixed a broken skip-link tag on the Home page that wrapped the whole page and broke the header layout.
 - **1.9 (2026-10-04):** Published to GitHub Pages.
 - **1.8 (2026-10-04):** Added curtain page transitions (5.7).
 - **1.7 (2026-10-04):** Added Lenis smooth scrolling. Section animations are now scrubbed to the scroll position (5.7).

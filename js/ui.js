@@ -1,7 +1,7 @@
 // Shared layout (announcement bar, header, navigation, footer), product cards,
 // toasts and small helpers used by every page.
 
-import { CATEGORIES, GROUPS } from "./config.js";
+import { CONFIG, CATEGORIES, GROUPS } from "./config.js";
 import { t, lang, setLang, formatPrice, categoryName } from "./i18n.js";
 import { icon } from "./icons.js";
 import { addToCart, cartCount } from "./cart.js";
@@ -174,7 +174,7 @@ function footer() {
             <div class="social">
               <a href="#" aria-label="Instagram">${icon("instagram", 18)}</a>
               <a href="#" aria-label="TikTok">${icon("music", 18)}</a>
-              <a href="#" aria-label="WhatsApp">${icon("message", 18)}</a>
+              <a href="https://wa.me/${CONFIG.whatsappNumber}" target="_blank" rel="noopener" aria-label="WhatsApp">${icon("message", 18)}</a>
             </div>
           </div>
           <div class="footer-cols">
@@ -186,7 +186,7 @@ function footer() {
           </div>
           <div class="footer-contact">
             <h2>${t("footer.contact")}</h2>
-            <a class="whatsapp-pill" href="cart.html">${icon("message", 18)} <span dir="ltr">+972 59 260 7179</span></a>
+            <a class="whatsapp-pill" href="https://wa.me/${CONFIG.whatsappNumber}" target="_blank" rel="noopener">${icon("message", 18)} <span dir="ltr">+972 59 570 2828</span></a>
             <small>${t("footer.hours")}</small>
           </div>
         </div>

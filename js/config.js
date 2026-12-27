@@ -1,7 +1,7 @@
 // Store settings. Change these before going live.
 export const CONFIG = {
   // WhatsApp number that receives orders, in international format without "+"
-  whatsappNumber: "972592607179",
+  whatsappNumber: "972595702828",
 
   // Demo data comes from DummyJSON in USD; prices are converted to SAR
   apiBase: "https://dummyjson.com",

@@ -79,7 +79,7 @@ Store settings are in `js/config.js`:
 
 | Setting | Value | Meaning |
 |---|---|---|
-| `whatsappNumber` | `972592607179` | Number that receives orders, in international format without `+` |
+| `whatsappNumber` | `972595702828` | Number that receives orders, in international format without `+` |
 | `apiBase` | `https://dummyjson.com` | Product API |
 | `usdToSar` | `3.75` | DummyJSON prices are in USD and converted to SAR |
 | `freeDeliveryThreshold` | `200` | Orders of SAR 200 or more get free delivery |
@@ -307,7 +307,7 @@ Every page was checked in **headless Chromium**: first with screenshots, then wi
 
 ### Step 11: WhatsApp number
 
-The order number was set to **+972 59 260 7179**. It appears in `js/config.js` (`whatsappNumber: "972592607179"`) and on the footer's WhatsApp button.
+The order number was set to **+972 59 570 2828**. It appears in `js/config.js` (`whatsappNumber: "972595702828"`) and on the footer's WhatsApp button.
 
 ### Step 12: GSAP animations
 
