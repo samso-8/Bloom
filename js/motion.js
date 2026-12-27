@@ -25,7 +25,12 @@ if (animate) {
 
 // ── Smooth scroll (Lenis) ────────────────────────────────────────────────────
 
-export const lenis = animate && window.Lenis ? new window.Lenis({ lerp: 0.09, smoothWheel: true }) : null;
+// allowNestedScroll: panels that scroll on their own (filter sidebar/drawer,
+// mobile menu) scroll natively only while they can still move in the wheel's
+// direction; otherwise Lenis scrolls the page. (data-lenis-prevent skipped
+// Lenis even when the panel couldn't scroll, so the page scrolled natively and
+// Lenis jumped back afterwards.)
+export const lenis = animate && window.Lenis ? new window.Lenis({ lerp: 0.09, smoothWheel: true, allowNestedScroll: true }) : null;
 if (lenis) {
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));

@@ -2,8 +2,8 @@ import { CATEGORIES, GROUPS } from "./config.js";
 import { getCatalog } from "./api.js";
 import { t, categoryName, countLabel } from "./i18n.js";
 import { icon } from "./icons.js";
-import { initLayout, productCard, skeletonCards, errorState, esc, $ } from "./ui.js";
-import { fontsReady, shopIntro, animateGrid, openFilters, magnetic, lockScroll } from "./motion.js";
+import { initLayout, productCard, skeletonCards, errorState, esc, $, updateNav, closeMenus } from "./ui.js";
+import { fontsReady, shopIntro, animateGrid, openFilters, openDropdown, magnetic, lockScroll, scrollToTop } from "./motion.js";
 
 initLayout("shop");
 
@@ -30,10 +30,19 @@ function readState() {
 let state = readState();
 let products = [];
 
+function currentGroup() {
+  return GROUPS.find((g) => {
+    const slugs = CATEGORIES.filter((c) => c.group === g).map((c) => c.slug);
+    return slugs.length === state.cats.length && slugs.every((s) => state.cats.includes(s));
+  });
+}
+
 function writeState() {
   const p = new URLSearchParams();
+  const group = currentGroup();
   if (state.q) p.set("q", state.q);
-  if (state.cats.length) p.set("category", state.cats.join(","));
+  if (group) p.set("group", group);
+  else if (state.cats.length) p.set("category", state.cats.join(","));
   if (state.sort !== "featured") p.set("sort", state.sort);
   if (state.min) p.set("min", state.min);
   if (state.max) p.set("max", state.max);
@@ -65,16 +74,13 @@ function filtered() {
 
 function pageTitle() {
   if (state.cats.length === 1) return categoryName(state.cats[0]);
-  const group = GROUPS.find((g) => {
-    const slugs = CATEGORIES.filter((c) => c.group === g).map((c) => c.slug);
-    return slugs.length === state.cats.length && slugs.every((s) => state.cats.includes(s));
-  });
+  const group = currentGroup();
   return group ? t(`group.${group}`) : t("shop.title");
 }
 
 function filtersPanel() {
   return `
-    <aside class="filters" id="filters" aria-label="${t("shop.filters")}" data-lenis-prevent>
+    <aside class="filters" id="filters" aria-label="${t("shop.filters")}">
       <div class="filters-head">
         <h2 class="h4">${t("shop.filters")}</h2>
         <button class="icon-btn show-mobile" type="button" data-filters-close aria-label="${t("shop.show")}">${icon("close", 20)}</button>
@@ -124,12 +130,15 @@ function layout() {
           <p class="text-secondary" data-count aria-live="polite"></p>
           <div class="toolbar-actions">
             <button class="btn btn-outline btn-sm show-mobile" type="button" data-filters-open aria-controls="filters">${icon("filter", 16)} ${t("shop.filters")}</button>
-            <label class="sort">
-              <span class="hide-mobile">${t("shop.sort")}</span>
-              <select class="input select" data-sort aria-label="${t("shop.sort")}">
-                ${SORTS.map((s) => `<option value="${s}" ${s === state.sort ? "selected" : ""}>${t(`sort.${s}`)}</option>`).join("")}
-              </select>
-            </label>
+            <div class="sort" data-sort>
+              <span class="hide-mobile" id="sort-label">${t("shop.sort")}</span>
+              <button class="sort-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sort-list" aria-labelledby="sort-label sort-value">
+                <span id="sort-value">${t(`sort.${state.sort}`)}</span>${icon("chevronDown", 16)}
+              </button>
+              <ul class="sort-menu" id="sort-list" role="listbox" tabindex="-1" aria-labelledby="sort-label" hidden>
+                ${SORTS.map((s) => `<li role="option" id="sort-${s}" data-value="${s}" aria-selected="${s === state.sort}">${t(`sort.${s}`)}${icon("check", 16)}</li>`).join("")}
+              </ul>
+            </div>
           </div>
         </div>
         <div class="product-grid" data-grid></div>
@@ -139,6 +148,7 @@ function layout() {
 
 function renderResults() {
   const list = filtered();
+  updateNav("shop");
   $("[data-count]").textContent = countLabel(list.length, "shop.result", "shop.results");
   document.querySelectorAll("[data-title]").forEach((el) => (el.textContent = pageTitle()));
   document.title = `${pageTitle()} · Bloom`;
@@ -162,6 +172,87 @@ function syncFromForm() {
   renderResults();
 }
 
+// Put the current state back into the filter form and sort menu (after back/forward or a nav link)
+function syncForm() {
+  const form = $("[data-filters]");
+  form.elements.q.value = state.q;
+  form.elements.min.value = state.min;
+  form.elements.max.value = state.max;
+  form.querySelectorAll('input[name="cat"]').forEach((i) => (i.checked = state.cats.includes(i.value)));
+  const search = $(".search-input");
+  if (search) search.value = state.q;
+  syncSort();
+}
+
+function syncSort() {
+  $("#sort-value").textContent = t(`sort.${state.sort}`);
+  document.querySelectorAll("#sort-list [role=option]").forEach((o) => o.setAttribute("aria-selected", String(o.dataset.value === state.sort)));
+}
+
+function applyUrl() {
+  state = readState();
+  syncForm();
+  renderResults();
+}
+
+// Sort menu: a listbox popup (WAI-ARIA select-only pattern) so it can be styled
+function bindSort() {
+  const root = $("[data-sort]");
+  const btn = root.querySelector(".sort-btn");
+  const list = root.querySelector("[role=listbox]");
+  const options = [...list.children];
+  let active = 0;
+
+  const highlight = (i) => {
+    active = (i + options.length) % options.length;
+    options.forEach((o, n) => o.classList.toggle("is-active", n === active));
+    list.setAttribute("aria-activedescendant", options[active].id);
+  };
+  const open = () => {
+    list.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    highlight(SORTS.indexOf(state.sort));
+    list.focus();
+    openDropdown(list);
+  };
+  const close = (refocus = true) => {
+    if (list.hidden) return;
+    list.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (refocus) btn.focus();
+  };
+  const choose = (i) => {
+    close();
+    if (state.sort === SORTS[i]) return;
+    state.sort = SORTS[i];
+    syncSort();
+    writeState();
+    renderResults();
+  };
+
+  btn.addEventListener("click", () => (list.hidden ? open() : close()));
+  btn.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); }
+  });
+  list.addEventListener("click", (e) => {
+    const o = e.target.closest("[role=option]");
+    if (o) choose(options.indexOf(o));
+  });
+  list.addEventListener("pointermove", (e) => {
+    const o = e.target.closest("[role=option]");
+    if (o) highlight(options.indexOf(o));
+  });
+  list.addEventListener("keydown", (e) => {
+    const moves = { ArrowDown: active + 1, ArrowUp: active - 1, Home: 0, End: options.length - 1 };
+    if (e.key in moves) { e.preventDefault(); highlight(moves[e.key]); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === "Tab") close(false);
+  });
+  list.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) close(false); });
+  document.addEventListener("click", (e) => { if (!root.contains(e.target)) close(false); });
+}
+
 function bind() {
   const form = $("[data-filters]");
   let timer;
@@ -171,11 +262,7 @@ function bind() {
   });
   form.addEventListener("submit", (e) => e.preventDefault());
 
-  $("[data-sort]").addEventListener("change", (e) => {
-    state.sort = e.target.value;
-    writeState();
-    renderResults();
-  });
+  bindSort();
 
   main.addEventListener("click", (e) => {
     if (e.target.closest("[data-clear]")) {
@@ -210,6 +297,8 @@ async function render() {
   try {
     [products] = await Promise.all([getCatalog(), fontsReady]);
     main.innerHTML = layout();
+    const filters = $("#filters");
+    new ResizeObserver(() => filters.style.setProperty("--filters-h", `${filters.offsetHeight}px`)).observe(filters);
     shopIntro();
     renderResults();
     bind();
@@ -219,5 +308,21 @@ async function render() {
     main.innerHTML = `<section class="section container">${errorState(render)}</section>`;
   }
 }
+
+// Links to other shop views (nav bar, categories menu) filter in place instead of
+// reloading the page behind the curtain. Capture phase, so the page-transition
+// handler sees `defaultPrevented` and stays out of it.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href]");
+  if (!a || !products.length || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash) return;
+  e.preventDefault();
+  if (url.search !== location.search) history.pushState(null, "", url.search || location.pathname);
+  applyUrl();
+  closeMenus();
+  scrollToTop();
+}, true);
+window.addEventListener("popstate", () => { if (products.length) applyUrl(); });
 
 render();

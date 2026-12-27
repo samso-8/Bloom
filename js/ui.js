@@ -121,20 +121,50 @@ function header(active) {
         </div>
       </div>
     </header>
-    <nav class="site-nav" id="site-nav" aria-label="Main" data-lenis-prevent>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <div class="container nav-row">
         <div class="all-categories">
           <button class="btn btn-primary btn-sm all-categories-btn" type="button" data-categories-toggle aria-expanded="false">
             ${icon("menu", 18)} ${t("nav.allCategories")} ${icon("chevronDown", 16)}
           </button>
-          <div class="categories-menu" hidden data-lenis-prevent>${categoryMenu()}</div>
+          <div class="categories-menu" hidden>${categoryMenu()}</div>
         </div>
         <ul class="nav-links">
-          ${NAV_LINKS.map((l) => `<li><a href="${l.href}" ${l.key === active ? 'aria-current="page"' : ""}>${t(`nav.${l.key}`)}</a></li>`).join("")}
+          ${NAV_LINKS.map((l) => `<li><a href="${l.href}" data-nav="${l.key}">${t(`nav.${l.key}`)}</a></li>`).join("")}
         </ul>
         <button class="nav-lang show-mobile" type="button" data-lang-toggle lang="${lang === "ar" ? "en" : "ar"}">${icon("globe", 18)} ${t("header.lang")}</button>
       </div>
     </nav>`;
+}
+
+/**
+ * Mark the nav link for the current URL, else `fallback`: the link on this page
+ * whose query params are all in the URL, the most specific winning
+ * (shop.html?category=beauty&sort=priceAsc → Makeup; shop.html?q=x → Shop).
+ */
+export function updateNav(fallback) {
+  const page = location.pathname.split("/").pop() || "index.html";
+  const here = new URLSearchParams(location.search);
+  let key = fallback, best = -1;
+  for (const l of NAV_LINKS) {
+    const [path, qs = ""] = l.href.split("?");
+    const params = [...new URLSearchParams(qs)];
+    if (path === page && params.length > best && params.every(([k, v]) => here.get(k) === v)) {
+      key = l.key;
+      best = params.length;
+    }
+  }
+  document.querySelectorAll("[data-nav]").forEach((a) => {
+    if (a.dataset.nav === key) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
+
+/** Close the categories dropdown and the mobile menu (used when a page updates in place). */
+export function closeMenus() {
+  closeCategories();
+  const btn = $("[data-menu-toggle]");
+  if (btn?.getAttribute("aria-expanded") === "true") toggleMenu(btn);
 }
 
 // ── Footer ───────────────────────────────────────────────────────────────────
@@ -280,6 +310,7 @@ function updateCartCount() {
 export function initLayout(active) {
   document.getElementById("site-top").innerHTML = announcement() + header(active);
   document.getElementById("site-bottom").innerHTML = footer();
+  updateNav(active);
   updateThemeButtons();
   updateCartCount();
   revealPage();

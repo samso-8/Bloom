@@ -1,6 +1,6 @@
 # Bloom — Product Requirements Document
 
-**Version:** 1.10
+**Version:** 1.11
 **Date:** 2026-12-27
 **Stack:** Vanilla HTML, CSS, JavaScript (no frameworks, no backend)
 
@@ -47,7 +47,8 @@ Out of scope for v1: About, Contact, FAQ, wishlist, accounts, online payments.
 ### 5.2 Search & filters
 - Search products by name
 - Filter by category and price range
-- Sort by price (low/high) and newest
+- Sort by price (low/high) and newest, from a custom dropdown in the brand green (keyboard accessible: arrows, Home/End, Enter, Escape)
+- On the Shop page, nav and category-menu links to other shop views (Skincare, Makeup, Fashion, New Arrivals, Offers) filter in place without reloading; the URL updates and Back/Forward work. The nav highlights the view that matches the URL.
 
 ### 5.3 Cart
 - Add / remove items, change quantities
@@ -86,7 +87,7 @@ The message is written in the customer's currently selected language.
 - **No flash of unstyled content:** the page stays hidden until the web fonts are ready (at most 1.5s), then one timeline reveals it. Content added later gets its starting animation state before the browser draws it. A 3-second safety timer shows the page even if the scripts fail.
 - **Intro:** the announcement bar, header and navigation slide in on the first page of a visit. Later pages only fade in.
 - **Home hero:** a timeline where the card unmasks, the headline rises word by word, then the copy, buttons and trust points stagger in. The image reveals in a circle, the sale tag pops in and the mini product card slides in. After that they float gently, follow the pointer on desktop, and drift at different speeds while scrolling.
-- **Smooth scrolling:** Lenis 1.3, driven by GSAP's clock so ScrollTrigger stays in sync. Scrollable panels (mobile menu, filters, category dropdown) keep normal scrolling, and the page stops scrolling while they're open.
+- **Smooth scrolling:** Lenis 1.3, driven by GSAP's clock so ScrollTrigger stays in sync. Panels that scroll on their own (mobile menu, filters drawer) scroll natively only while they can move in the wheel's direction (Lenis `allowNestedScroll`), and the page stops scrolling while they're open. On desktop the filter sidebar is sticky and never its own scroll area: if it is taller than the screen it scrolls with the page until its bottom is visible, then sticks.
 - **Scrolling (scrubbed, `scrub: true`):** section animations follow the scroll position and play backwards when scrolling up. Headings rise word by word. Category chips, product cards, promo banners (alternating sides, with spinning and drifting images), reviews, the newsletter (unmasks), features and the footer animate in. The end points use `clamp()`, so sections near the bottom of the page still finish.
 - **Content visible on load** (hero, top of the shop and product pages, cart, shop cards already on screen) uses time-based entrances, because a scrubbed animation there would already be finished.
 - **Interactions:** the product image flies into the cart icon when added, and the cart icon bounces and its count pops. The theme switch spreads from the toggle in a circle (View Transitions API). Primary buttons follow the pointer slightly on desktop. Product gallery images crossfade, removed cart lines collapse, the cart total pulses, and menus and the filters panel stagger open. Content fades out before moving to another page.
@@ -207,6 +208,7 @@ Run locally with `python3 -m http.server` from the project folder. The pages use
 
 ## Changelog
 
+- **1.11 (2026-12-27):** Shop fixes: wheeling over the filter sidebar or nav bar no longer bypasses smooth scrolling (it scrolled natively and jumped); nav links filter the Shop page in place and highlight the current view; new custom Sort dropdown (5.2, 5.7).
 - **1.10 (2026-12-27):** WhatsApp order number changed to +972 59 570 2828; the footer WhatsApp button and icon now open a WhatsApp chat. Fixed a broken skip-link tag on the Home page that wrapped the whole page and broke the header layout.
 - **1.9 (2026-10-04):** Published to GitHub Pages.
 - **1.8 (2026-10-04):** Added curtain page transitions (5.7).
